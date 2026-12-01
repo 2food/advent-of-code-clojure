@@ -7,7 +7,7 @@
   (str "resources/inputs/" year "/day" day ".txt"))
 
 (def aoc-session-cookie
-  "53616c7465645f5f3c0778dd4af78536483bce133292d0b17b9af3487bb9d0c4631f75e63d32f75342d3e54cb4e125d02d4fc520b013ba76dee173c8086c202f")
+  "53616c7465645f5fd24ebeaeec4f4302c7b66694f36ced8a612a7ba401cfbdffec88a118835c9c00b64808229585e7eb4dc8f7c7dad77481f841250ba4cd8061")
 
 (defn- download [year day]
   (let [url (str "https://adventofcode.com/" year "/day/" day "/input")
