@@ -9,20 +9,22 @@
 
 (def tree-coords
   (->> (utils/all-coords input)
-       (filter (fn [[x y]] (= \# (utils/get-coord input x y))))))
+       (filter (fn [[x y]] (= \# (utils/get-coord input x y))))
+       (into (sorted-set-by (fn [x y] (compare (vec (rseq x)) (vec (rseq y))))))))
 
 (def sparse-map
   {:x (update-vals (group-by first tree-coords) #(mapv last %))
    :y (update-vals (group-by last tree-coords) #(mapv first %))})
 
 (def example-input
-  (->> "#####\n#####\n#####\n#####\n#####"
+  (->> "....#..\n.......\n#......\n.......\n......#\n.......\n..#...."
        (inputs/lines)
        (mapv vec)))
 
 (def example-tree-coords
   (->> (utils/all-coords input)
-       (filter (fn [[x y]] (= \# (utils/get-coord example-input x y))))))
+       (filter (fn [[x y]] (= \# (utils/get-coord example-input x y))))
+       (into (sorted-set-by (fn [x y] (compare (vec (rseq x)) (vec (rseq y))))))))
 
 (def example-sparse-map
   {:x (update-vals (group-by first example-tree-coords) #(mapv last %))
@@ -53,10 +55,12 @@
        (set)
        (count))
 
-  (->> tree-coords
-       (mapcat #(squares-for-top-left sparse-map %))
-       (set)
-       (count))
+  (time (->> tree-coords
+             (mapcat #(squares-for-top-left sparse-map %))
+             (set)
+             (count)))
+
+  (count tree-coords)
 
   ; Answer = 331
 
@@ -66,6 +70,34 @@
 
 
 (comment
+
+  (time
+    (loop [remaining tree-coords
+           squares   #{}]
+      (if (empty? remaining)
+        (count squares)
+        (let [[x y] (first remaining)
+              rem (disj remaining [x y])]
+          (recur rem
+                 (into squares
+                       (keep (fn [[ax ay]]
+                               (let [adiff      [(- ax x) (- ay y)]
+                                     bdiff      [(- (second adiff)) (first adiff)]
+                                     bcoord     [(+ x (first bdiff)) (+ y (second bdiff))]
+                                     last-coord [(+ x (first adiff) (first bdiff))
+                                                 (+ y (second adiff) (second bdiff))]]
+                                 (when (and (not= [ax ay] bcoord)
+                                            (contains? rem bcoord)
+                                            (contains? rem last-coord))
+                                   #{[x y]
+                                     [ax ay]
+                                     last-coord
+                                     bcoord})))
+                             rem)))))))
+
+  ; Too high: 1370
+
+  ; Answer = 1369
 
   )
 
