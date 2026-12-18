@@ -2,6 +2,7 @@
   (:require [advent-of-code-clojure.inputs :as inputs]
             [advent-of-code-clojure.utils :as utils]
             [clojure.math :as math]
+            [clojure.set :as set]
             [clojure.string :as str]))
 
 
@@ -38,15 +39,18 @@
 ;; Part 1
 
 (defn process-command [num [op & args]]
-  (case op
-    :insert (parse-long (str num (first args)))
-    :* (* num (first args))
-    :/ (math/floor-div num (first args))
-    :-> (parse-long (str/replace (str num) (str (first args)) (str (second args))))
-    :oct (parse-long (Long/toUnsignedString num 8))
-    :bksp (if (= 1 (count (str num)))
-            num
-            (parse-long (str/join (butlast (str num)))))))
+  (let [res (case op
+              :insert (parse-long (str num (first args)))
+              :* (* num (first args))
+              :/ (math/floor-div num (first args))
+              :-> (parse-long (str/replace (str num) (str (first args)) (str (second args))))
+              :oct (parse-long (Long/toUnsignedString num 8))
+              :bksp (if (= 1 (count (str num)))
+                      num
+                      (parse-long (str/join (butlast (str num))))))]
+    (if (< 4 (count (str res)))
+      num
+      res)))
 
 (defn process-chain [commands]
   (reduce process-command 0 commands))
@@ -75,7 +79,21 @@
 ;; Part 2
 
 
+(defn explore-combinations [input]
+  (loop [visited-nums #{0}]
+    (let [new-nums (set (mapcat (fn [num]
+                                  (map (partial process-command num) input))
+                                visited-nums))]
+      (if (empty? (set/difference new-nums visited-nums))
+        visited-nums
+        (recur (set/union visited-nums new-nums))))))
+
 (comment
 
+  (reduce + (explore-combinations example-input))
+
+  (reduce + (explore-combinations input))
+
+  ; Answer = 38466243
   )
 
