@@ -82,9 +82,7 @@
 (defn get-number [region]
   (-> (mapv #(if % "1" "0") region)
       (string/join)
-      #_(utils/printr)
-      (Long/parseLong 2)
-      #_(utils/printr)))
+      (Long/parseLong 2)))
 
 (defn determine-bit [algorithm image x y]
   (->> (get-region image x y)

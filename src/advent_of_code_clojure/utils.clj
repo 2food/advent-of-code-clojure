@@ -1,23 +1,8 @@
 (ns advent-of-code-clojure.utils
-  (:require [clojure.math :as math]
-            [clojure.set :as set]))
+  (:require [clojure.math :as math]))
 
 (defn reapply [fun ntimes start]
   (reduce (fn [res _] (fun res)) start (range ntimes)))
-
-; Print
-(defn printr [x]
-  (println x)
-  x)
-
-(defmacro capture-env
-  ([]
-   `(capture-env ~@(keys &env)))
-  ([& symbols]
-   (cons 'do
-         (map (fn [local]
-                `(def ~local ~local))
-              symbols))))
 
 ; Matrix stuff
 
@@ -71,6 +56,20 @@
        (reduce +)
        (math/sqrt)))
 
+
+(defn permutations
+  "Permutations of coll of length n without repetition"
+  [n coll]
+  (loop [n     n
+         perms (mapv vector coll)]
+    (cond
+      (= n 0) []
+      (= n 1) perms
+      :else (recur (dec n)
+                   (vec (mapcat (fn [p] (->> coll
+                                             (remove (set p))
+                                             (mapv (fn [el] (conj p el)))))
+                                perms))))))
 
 (defn permutations-r
   "Permutations of coll of length n with repetition"
