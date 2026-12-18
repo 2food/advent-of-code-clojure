@@ -1,6 +1,5 @@
 (ns advent-of-code-clojure.2026.day-4
   (:require [advent-of-code-clojure.inputs :as inputs]
-            [advent-of-code-clojure.utils :as utils]
             [clojure.string :as str]))
 
 (def input
@@ -13,40 +12,67 @@
 
 ;; Part 1
 
-(def instruction-chars "roygbv")
+(defn ->pattern [s] (re-pattern (str/replace s #"\?" ".")))
 
-(defn can-produce? [instruction barcode]
-  (re-matches (re-pattern (str/replace barcode #"\?" "."))
-              (str/join (take (count barcode) (cycle instruction)))))
+(defn match [sa sb]
+  (let [res (map (fn [a b]
+                   (cond
+                     (= a b) a
+                     (and (= \? a) (not= \? b)) b
+                     (and (= \? b) (not= \? a)) a
+                     :else nil))
+                 sa
+                 sb)]
+    (when (every? some? res)
+      (str/join res))))
 
-(defn instructions-used [barcode]
-  (set (filter #(not= \? %) barcode)))
+(defn candidate-repeats [substr s]
+  (let [matches (map #(match substr %)
+                     (partition-all (count substr) s))]
+    (when (every? some? matches)
+      matches)))
 
-(defn smallest-instruction [barcode]
-  (let [chars (instructions-used barcode)]
-    (if (empty? chars)
-      [\r]
-      (some (fn [n]
-              (some #(and (can-produce? % barcode) %) (utils/permutations-r n chars)))
-            (range 1 (inc (count barcode)))))))
+(defn merge-matches [matches]
+  (reduce (fn [s match]
+            (if (empty? s)
+              (reduced nil)
+              (let [res (str/join (map (fn [a b]
+                                         (cond
+                                           (= a b) a
+                                           (and (= \? a) (not= \? b)) b
+                                           (and (= \? b) (not= \? a)) a))
+                                       s
+                                       (str match (subs s (count match)))))]
+                (if (not= (count s) (count res))
+                  (reduced nil)
+                  res))))
+          matches))
+
+(defn find-repeating-patterns [barcode]
+  (keep
+    (fn [n]
+      (when-let [matches (candidate-repeats (subs barcode 0 n) barcode)]
+        (when-let [merged-match (merge-matches matches)]
+          (when (candidate-repeats merged-match barcode)
+            merged-match))))
+    (range 1 (inc (count barcode)))))
+
+(defn smallest-repeating-pattern [barcode]
+  (str/replace (first (find-repeating-patterns barcode)) "?" "r"))
 
 (comment
-
-  (utils/permutations-r 2 instruction-chars)
-  (can-produce? "rgy" "?g?rgy")
-  (time (smallest-instruction "?g?rgy"))
-  (time (smallest-instruction "o??v???y"))
-  (time (smallest-instruction "??bg?v??"))
-  (time (smallest-instruction "??b?????"))
-  (time (smallest-instruction "???"))
+  (time (smallest-repeating-pattern "o??v???y"))
+  (time (smallest-repeating-pattern "??bg?v??"))
+  (time (smallest-repeating-pattern "??b?????"))
+  (time (smallest-repeating-pattern "???"))
 
   (->> example-input
-       (map smallest-instruction)
+       (map smallest-repeating-pattern)
        (map count)
        (reduce +))
 
   (->> input
-       (map smallest-instruction)
+       (map smallest-repeating-pattern)
        (map count)
        (reduce +))
 
@@ -58,6 +84,12 @@
 
 
 (comment
+
+  (smallest-repeating-pattern "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r")
+
+  (count (smallest-repeating-pattern (str/join input)))
+
+  ; Answer = 1749
 
   )
 
