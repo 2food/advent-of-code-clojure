@@ -40,6 +40,18 @@
 (defn transpose [m]
   (apply mapv vector m))
 
+(defn flip-hor [m]
+  (mapv (comp vec rseq) m))
+
+(defn flip-ver [m]
+  (vec (rseq m)))
+
+(defn rotate-clockwise [m]
+  (flip-hor (transpose m)))
+
+(defn rotate-counter-clockwise [m]
+  (flip-ver (transpose m)))
+
 (defn something [pred coll] (some #(and (pred %) %) coll))
 
 (defn out-of-bounds? [m [x y]]
